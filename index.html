@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دليل البناء والتشطيب الذكي | المرجع الهندسي التفاعلي</title>
+  <!-- Google Fonts: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              navy: '#0f172a',
+              slate: '#1e293b',
+              amber: '#d97706',
+              emerald: '#059669',
+              sky: '#0284c7',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-active {
+      background-color: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+    }
+    .tab-inactive {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+    }
+    .tab-inactive:hover {
+      background-color: #f1f5f9;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-md shrink-0">
+            <!-- Inline SVG Logo -->
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6M9 12h.01M15 12h.01" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl sm:text-2xl font-black tracking-tight">دليل البناء والتشطيب الذكي</h1>
+            <p class="text-xs text-slate-300 font-medium">مواصفات فنية • مخططات بصرية • حاسبات كميات بدون أسعار ثابتة</p>
+          </div>
+        </div>
+
+        <!-- Optional Currency Label for user -->
+        <div class="flex items-center gap-2 bg-slate-800/90 px-3 py-2 rounded-xl border border-slate-700 self-start md:self-auto">
+          <label for="global-currency" class="text-xs text-slate-300 font-bold whitespace-nowrap">العملة (اختياري):</label>
+          <input id="global-currency" type="text" value="ج.م" placeholder="مثال: ج.م / ر.س"
+            oninput="updateCurrencyLabels(); calculateConcrete(); calculatePlaster();"
+            class="w-20 bg-slate-900 text-amber-400 font-extrabold text-xs px-2 py-1 rounded-lg border border-slate-600 focus:outline-none focus:border-amber-400 text-center" />
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="mt-4 flex flex-wrap gap-2" aria-label="أقسام الدليل">
+        <button id="nav-overview" onclick="switchSection('overview')" class="tab-active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+          <span>نظرة عامة</span>
+        </button>
+        <button id="nav-concrete" onclick="switchSection('concrete')" class="tab-inactive px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+          <span>1. الخرسانة والحديد</span>
+        </button>
+        <button id="nav-electrical" onclick="switchSection('electrical')" class="tab-inactive px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+          <span>2. الكهرباء ولوحات القواطع</span>
+        </button>
+        <button id="nav-plumbing" onclick="switchSection('plumbing')" class="tab-inactive px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+          <span>3. السباكة والعزل والكيماويات</span>
+        </button>
+        <button id="nav-plaster" onclick="switchSection('plaster')" class="tab-inactive px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5">
+          <span>4. المحارة والتشطيب</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- ======================================================== -->
+    <!-- SECTION 0: OVERVIEW -->
+    <!-- ======================================================== -->
+    <section id="sec-overview" class="fade-in space-y-6">
+      <div class="bg-gradient-to-l from-slate-900 via-slate-800 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-md border border-slate-700">
+        <div class="max-w-3xl space-y-3">
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold">
+            مرجعك العملي قبل التعاقد أو الاستلام
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-black leading-snug">كل ما تحتاجه لفهم مراحل البناء والتشطيب بدون أخطاء مكلفة</h2>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            تم تصميم هذا الدليل ليجمع بين <strong>المواصفات الفنية الدقيقة</strong>، <strong>الرسومات التوضيحية المبسطة</strong>، و<strong>حاسبات الكميات الفورية</strong>. لا يحتوي الموقع على أسعار ثابتة لأن قيمة العملة تختلف من وقت لآخر؛ لذا يمكنك إدخال سعر اليوم بنفسك داخل كل حاسبة.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 Main Stage Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <button onclick="switchSection('concrete')" class="text-right bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md hover:border-amber-400 transition group">
+          <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-4 group-hover:scale-105 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          </div>
+          <h3 class="text-base font-extrabold text-slate-900">الخرسانة والصب والحديد</h3>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">حاسبة الكميات والحديد، مخطط نسب الخلط (عادية/مسلحة)، مواعيد الرش وفك الخشب.</p>
+        </button>
+
+        <button onclick="switchSection('electrical')" class="text-right bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md hover:border-sky-400 transition group">
+          <div class="w-12 h-12 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center mb-4 group-hover:scale-105 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-extrabold text-slate-900">الكهرباء ولوحات القواطع</h3>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">مقارنة تفاعلية بين نظامي RCBO و RCCB مع مخطط SVG لتوزيع القواطع ومقاطع الأسلاك.</p>
+        </button>
+
+        <button onclick="switchSection('plumbing')" class="text-right bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md hover:border-emerald-400 transition group">
+          <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-4 group-hover:scale-105 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-extrabold text-slate-900">السباكة والعزل والكيماويات</h3>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">صمام منع رجوع الصرف، خطوات عزل الجدران الطوب، ودليل المواد الكيميائية بدون أسعار.</p>
+        </button>
+
+        <button onclick="switchSection('plaster')" class="text-right bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-400 transition group">
+          <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center mb-4 group-hover:scale-105 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-extrabold text-slate-900">المحارة والتشطيب</h3>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">حاسبة كميات الأسمنت والرمل للحوائط، وقائمة أخطاء المحارة (البؤج والأوتار والشبك).</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- SECTION 1: CONCRETE, POURING & REBAR -->
+    <!-- ======================================================== -->
+    <section id="sec-concrete" class="hidden fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900">1. الخرسانة والصب والحديد</h2>
+          <p class="text-sm text-slate-600">حاسبة كميات فورية، قاعدة خلط القَلبة الواحدة، وقائمة الأخطاء الشائعة وقت الصب والاستلام.</p>
+        </div>
+      </div>
+
+      <!-- Interactive Concrete & Rebar Calculator -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
+          <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-sm">∑</span>
+            حاسبة الخرسانة والحديد التفاعلية
+          </h3>
+          <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl text-xs font-bold">
+            <button id="mode-dims" onclick="setConcreteMode('dims')" class="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition">بالأبعاد (طول × عرض × سمك)</button>
+            <button id="mode-vol" onclick="setConcreteMode('vol')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition">بالحجم مباشرة (م³)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-5">
+          <!-- Inputs -->
+          <div class="lg:col-span-5 space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1.5">نوع الصبة / السقف</label>
+              <select id="conc-type" onchange="calculateConcrete()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="plain">خرسانة عادية / لبشة (5 شكاير أسمنت/م³ — بدون حديد)</option>
+                <option value="beam" selected>مسلحة كمر / عادية التسليح (7 شكاير/م³ — 80 كجم حديد/م³)</option>
+                <option value="flat">فلات سلاب (7 شكاير/م³ — 120 كجم حديد/م³)</option>
+              </select>
+            </div>
+
+            <!-- Dimensions inputs -->
+            <div id="conc-dims-box" class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">الطول (م)</label>
+                <input id="conc-len" type="number" step="0.1" min="0" value="12" oninput="calculateConcrete()"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">العرض (م)</label>
+                <input id="conc-wid" type="number" step="0.1" min="0" value="12" oninput="calculateConcrete()"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">السمك (سم)</label>
+                <input id="conc-thk" type="number" step="1" min="1" value="15" oninput="calculateConcrete()"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+            </div>
+
+            <!-- Direct Volume input -->
+            <div id="conc-vol-box" class="hidden">
+              <label class="block text-xs font-bold text-slate-700 mb-1">الحجم الإجمالي (متر مكعب م³)</label>
+              <input id="conc-vol" type="number" step="0.5" min="0" value="30" oninput="calculateConcrete()"
+                class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+
+            <!-- Optional Blank Price Inputs -->
+            <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2.5">
+              <div class="text-xs font-extrabold text-slate-700">أسعار السوق اليوم (اختياري — اكتبها بنفسك)</div>
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div>
+                  <label class="block text-slate-600 font-semibold mb-1">سعر م³ السن (<span class="curr-label">ج.م</span>)</label>
+                  <input id="price-gravel" type="number" min="0" placeholder="فارغ" oninput="calculateConcrete()"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold focus:outline-none focus:border-amber-500" />
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-semibold mb-1">سعر م³ الرمل (<span class="curr-label">ج.م</span>)</label>
+                  <input id="price-sand" type="number" min="0" placeholder="فارغ" oninput="calculateConcrete()"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold focus:outline-none focus:border-amber-500" />
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-semibold mb-1">سعر طن الأسمنت (<span class="curr-label">ج.م</span>)</label>
+                  <input id="price-cement" type="number" min="0" placeholder="فارغ" oninput="calculateConcrete()"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold focus:outline-none focus:border-amber-500" />
+                </div>
+                <div>
+                  <label class="block text-slate-600 font-semibold mb-1">سعر طن الحديد (<span class="curr-label">ج.م</span>)</label>
+                  <input id="price-steel" type="number" min="0" placeholder="فارغ" oninput="calculateConcrete()"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold focus:outline-none focus:border-amber-500" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Results -->
+          <div class="lg:col-span-7 flex flex-col justify-between space-y-4">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div class="bg-slate-900 text-white rounded-2xl p-4">
+                <div class="text-[11px] text-slate-300 font-bold">الحجم الكلي للخرسانة</div>
+                <div class="text-2xl font-black text-amber-400 mt-1" id="res-conc-vol">21.6 م³</div>
+              </div>
+              <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                <div class="text-[11px] text-amber-800 font-bold">السن (بديل الزلط)</div>
+                <div class="text-2xl font-black text-amber-900 mt-1" id="res-gravel">17.3 م³</div>
+                <div class="text-[10px] text-amber-700 mt-0.5">0.8 م³ لكل 1 م³ خرسانة</div>
+              </div>
+              <div class="bg-orange-50 border border-orange-200 rounded-2xl p-4">
+                <div class="text-[11px] text-orange-800 font-bold">الرمل (نصف السن)</div>
+                <div class="text-2xl font-black text-orange-900 mt-1" id="res-sand">8.6 م³</div>
+                <div class="text-[10px] text-orange-700 mt-0.5">0.4 م³ لكل 1 م³ خرسانة</div>
+              </div>
+              <div class="bg-slate-100 border border-slate-200 rounded-2xl p-4">
+                <div class="text-[11px] text-slate-600 font-bold">الأسمنت المطلوب</div>
+                <div class="text-xl font-black text-slate-900 mt-1" id="res-cement-tons">7.56 طن</div>
+                <div class="text-[11px] text-slate-600 font-bold" id="res-cement-bags">(151 شيكارة)</div>
+              </div>
+              <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 col-span-2 sm:col-span-2">
+                <div class="text-[11px] text-rose-800 font-bold">الحديد المطلوب (تقديري)</div>
+                <div class="flex items-baseline justify-between flex-wrap gap-2 mt-1">
+                  <div class="text-2xl font-black text-rose-900" id="res-steel">1.73 طن</div>
+                  <div class="text-xs font-bold text-rose-700" id="res-steel-kg">(1,728 كجم)</div>
+                </div>
+                <div class="text-[10px] text-rose-700 mt-0.5" id="res-steel-note">على أساس 80 كجم / م³ للسقف الكمر</div>
+              </div>
+            </div>
+
+            <!-- Total User-Defined Cost -->
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <div class="text-xs font-extrabold text-emerald-900">التكلفة التقديرية (حسب أسعارك المدخلة فقط)</div>
+                <div class="text-[11px] text-emerald-700">تُحسب فقط عند إدخال سعر واحد أو أكثر في الخانات الفارغة.</div>
+              </div>
+              <div class="text-2xl font-black text-emerald-800" id="res-conc-cost">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual SVG Diagram: Mixing Ratio Rule -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="mb-4">
+          <h3 class="text-lg font-extrabold text-slate-900">القاعدة الذهبية لخلطة الخرسانة (بالقَلبة الواحدة)</h3>
+          <p class="text-xs text-slate-600 mt-0.5 font-semibold">«المياه نصف الأسمنت، والأسمنت نصف الرمل، والرمل نصف الزلط/السن»</p>
+        </div>
+
+        <div class="w-full overflow-x-auto">
+          <svg viewBox="0 0 860 280" class="w-full min-w-[640px] h-auto" role="img" aria-label="مخطط نسب خلط الخرسانة العادية والمسلحة">
+            <!-- Background Cards -->
+            <rect x="10" y="10" width="840" height="120" rx="18" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="2" />
+            <rect x="10" y="150" width="840" height="120" rx="18" fill="#fff7ed" stroke="#fed7aa" stroke-width="2" />
+
+            <!-- Row 1 Title: Plain Concrete -->
+            <text x="825" y="45" text-anchor="end" font-family="Cairo, sans-serif" font-size="16" font-weight="800" fill="#065f46">الخرسانة العادية (القَلبة الواحدة)</text>
+            <text x="825" y="70" text-anchor="end" font-family="Cairo, sans-serif" font-size="12" font-weight="600" fill="#047857">لا تقل عن 5 شكاير/م³</text>
+
+            <!-- Plain Concrete Ratio Boxes -->
+            <rect x="460" y="30" width="130" height="80" rx="14" fill="#059669" />
+            <text x="525" y="65" text-anchor="middle" font-family="Cairo, sans-serif" font-size="22" font-weight="900" fill="#fff">4 مقاطف</text>
+            <text x="525" y="92" text-anchor="middle" font-family="Cairo, sans-serif" font-size="13" font-weight="700" fill="#d1fae5">سن / زلط</text>
+
+            <rect x="310" y="30" width="130" height="80" rx="14" fill="#f59e0b" />
+            <text x="375" y="65" text-anchor="middle" font-family="Cairo, sans-serif" font-size="22" font-weight="900" fill="#fff">2 مقطف</text>
+            <text x="375" y="92" text-anchor="middle" font-family="Cairo, sans-serif" font-size="13" font-weight="700" fill="#fef3c7">رمل</text>
+
+            <rect x="160" y="30" width="130" height="80" rx="14" fill="#475569" />
+            <text x="225" y="65" text-anchor="middle" font-family="Cairo, sans-serif" font-size="22" font-weight="900" fill="#fff">1 شيكارة</text>
+            <text x="225" y="92" text-anchor="middle" font-family="Cairo, sans-serif" font-size="13" font-weight="700" fill="#e2e8f0">أسمنت (50 كجم)</text>
+
+            <rect x="25" y="30" width="115" height="80" rx="14" fill="#0284c7" />
+            <text x="82" y="65" text-anchor="middle" font-family="Cairo, sans-serif" font-size="20" font-weight="900" fill="#fff">25 لتر</text>
+            <text x="82" y="92" text-anchor="middle" font-family="Cairo, sans-serif" font-size="13" font-weight="700" fill="#e0f2fe">مياه</text>
+
+            <!-- Row 2 Title: Reinforced Concrete -->
+            <text x="825" y="185" text-anchor="end" font-family="Cairo, sans-serif" font-size="16" font-weight="800" fill="#9a3412">الخرسانة المسلحة (القَلبة الواحدة)</text>
+            <text x="825" y="210" text-anchor="end" font-family="Cairo, sans-serif" font-size="12" font-weight="600" fill="#c2410c">لا تقل عن 7 شكاير/م³</text>
+
+            <!-- Reinforced Concrete Ratio Boxes -->
+            <rect x="460" y="170" width="130" height="80" rx="14" fill="#059669" />
+            <text x="525" y="205" text-anchor="middle" font-family="Cairo, sans-serif" font-size="22" font-weight="900" fill="#fff">4 مقاطف</text>
+            <text x="525" y="232" text-anchor="middle" font-family="Cairo, sans-serif" font-size="13" font-weight="700" fill="#d1fae5">سن / زلط</text>
+
+            <rect x="310" y="170" width="130" height="80" rx="14" fill="#f59e0b" />
+            <text x="375" y="205" text-anchor="middle" font-family="Cairo, sans-serif" font-size="22" font-weight="900" fill="#fff">2 مقطف</text>
+            <text x="375" y="232" text-anchor="middle" font-family="Cairo, sans-serif" font-size="13" font-weight="700" fill="#fef3c7">رمل</text>
+
+            <rect x="160" y="170" width="130" height="80" rx="14" fill="#b45309" />
+            <text x="225" y="205" text-anchor="middle" font-family="Cairo, sans-serif" font-size="20" font-weight="900" fill="#fff">1.25 شيكارة</text>
+            <text x="225" y="232" text-anchor="middle" font-family="Cairo, sans-serif" font-size="12" font-weight="700" fill="#fef3c7">أسمنت (لا تقل عنها)</text>
+
+            <rect x="25" y="170" width="115" height="80" rx="14" fill="#0284c7" />
+            <text x="82" y="205" text-anchor="middle" font-family="Cairo, sans-serif" font-size="20" font-weight="900" fill="#fff">25 لتر</text>
+            <text x="82" y="232" text-anchor="middle" font-family="Cairo, sans-serif" font-size="13" font-weight="700" fill="#e0f2fe">مياه</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Do's and Don'ts -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-3xl p-5 space-y-3">
+          <h3 class="text-base font-extrabold text-emerald-900 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs">✓</span>
+            الصح الذي يجب تنفيذه واستلامه
+          </h3>
+          <ul class="space-y-2 text-xs sm:text-sm text-emerald-950 font-semibold list-disc pr-5">
+            <li>استخدام <strong>السن بدلاً من الزلط</strong> في الصب، مع تقليل نسبة الماء دائماً.</li>
+            <li>استخدام <strong>الهزاز الميكانيكي</strong> أثناء الصب حتى لا تحدث فراغات أو تعشيش في القواعد.</li>
+            <li>الكانات لا تقل عن <strong>7 كانات في المتر</strong> بقطر لا يقل عن <strong>8 لينية (8 مم)</strong>.</li>
+            <li>رش الخرسانة العادية بالماء <strong>3 أيام</strong> صباحاً ومساءً.</li>
+            <li>رش القواعد المسلحة والسقف <strong>7 أيام</strong> متواصلة صباحاً ومساءً.</li>
+            <li>فك خشب السقف بعد <strong>15 يوماً في الصيف</strong> و<strong>28 يوماً في الشتاء</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="bg-rose-50 border border-rose-200 rounded-3xl p-5 space-y-3">
+          <h3 class="text-base font-extrabold text-rose-900 flex items-center gap-2">
+            <span class="w-7 h-7 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs">✕</span>
+            أخطاء شائعة احذر منها تماماً
+          </h3>
+          <ul class="space-y-2 text-xs sm:text-sm text-rose-950 font-semibold list-disc pr-5">
+            <li><strong>عدم طلب كمية الرمل مماثلة للزلط؛</strong> كل صبة تُطلب بنسبتها (الرمل نصف السن/الزلط).</li>
+            <li><strong>زيادة الماء أثناء الصب</strong> لأنها تُضعف إجهاد الخرسانة وتسبب نعومتها وتشرّخها.</li>
+            <li>فك خشب الأعمدة قبل <strong>3 أيام</strong> أو السقف قبل المدة المحددة.</li>
+            <li>إهمال جودة الرمل وعدم تصويره وفحصه (رمل مهزوز ونظيف) قبل البناء.</li>
+            <li>إهمال فرش المشمع أسفل الخرسانة العادية (يحافظ على الماء من التسرب للتربة).</li>
+            <li>بدء عزل القواعد قبل مرور <strong>أسبوع كامل</strong> من الرش بالماء.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- SECTION 2: ELECTRICAL & PANELS (RCBO / RCCB) -->
+    <!-- ======================================================== -->
+    <section id="sec-electrical" class="hidden fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900">2. الكهرباء ولوحات القواطع</h2>
+          <p class="text-sm text-slate-600">مقارنة تفاعلية بين نظامي <strong>RCBO</strong> و<strong>RCCB</strong> ومخطط بصري لتوزيع الأحمال.</p>
+        </div>
+
+        <!-- Toggle Switch -->
+        <div class="flex items-center bg-slate-200 p-1 rounded-xl self-start sm:self-auto text-xs font-extrabold">
+          <button id="elec-btn-rcbo" onclick="setElectricalSystem('rcbo')" class="px-4 py-2 rounded-lg bg-slate-900 text-white shadow-sm transition">
+            نظام RCBO
+          </button>
+          <button id="elec-btn-rccb" onclick="setElectricalSystem('rccb')" class="px-4 py-2 rounded-lg text-slate-700 hover:text-slate-900 transition">
+            نظام RCCB
+          </button>
+        </div>
+      </div>
+
+      <!-- Comparison Summary Banner -->
+      <div id="elec-summary-banner" class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold text-sky-700">النظام المعروض حالياً:</div>
+          <div class="text-lg font-black text-slate-900" id="elec-sys-title">نظام RCBO — حماية مستقلة لكل مجموعة</div>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs font-bold">
+          <span class="px-3 py-1.5 rounded-lg bg-white border border-sky-200 text-slate-800" id="elec-main-badge">القاطع العمومي: 40A (C40) مزدوج</span>
+          <span class="px-3 py-1.5 rounded-lg bg-white border border-sky-200 text-slate-800">سلك العمومي: 16 مم²</span>
+          <span class="px-3 py-1.5 rounded-lg bg-white border border-sky-200 text-slate-800" id="elec-sub-badge">قواطع المجموعات: RCBO 32A 30mA</span>
+        </div>
+      </div>
+
+      <!-- Visual SVG Panel Schematic -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="w-full overflow-x-auto">
+          <svg viewBox="0 0 920 430" class="w-full min-w-[740px] h-auto" role="img" aria-label="مخطط توزيع لوحة الكهرباء">
+            <!-- Main Breaker Box -->
+            <rect x="310" y="15" width="300" height="72" rx="14" fill="#0f172a" />
+            <text x="460" y="45" text-anchor="middle" font-family="Cairo, sans-serif" font-size="16" font-weight="800" fill="#fbbf24" id="svg-main-label">المفتاح العمومي: 40A (C40) مزدوج</text>
+            <text x="460" y="70" text-anchor="middle" font-family="Cairo, sans-serif" font-size="12" font-weight="600" fill="#e2e8f0">سلك التغذية الرئيسي: 16 مم²</text>
+
+            <!-- Busbar Lines -->
+            <line x1="460" y1="87" x2="460" y2="112" stroke="#dc2626" stroke-width="4" />
+            <line x1="160" y1="112" x2="760" y2="112" stroke="#dc2626" stroke-width="4" />
+            <line x1="160" y1="112" x2="160" y2="135" stroke="#dc2626" stroke-width="4" />
+            <line x1="460" y1="112" x2="460" y2="135" stroke="#dc2626" stroke-width="4" />
+            <line x1="760" y1="112" x2="760" y2="135" stroke="#dc2626" stroke-width="4" />
+
+            <!-- GROUP 1 (RIGHT): Lighting & Rooms -->
+            <rect x="615" y="135" width="290" height="275" rx="18" fill="#eff6ff" stroke="#93c5fd" stroke-width="2" />
+            <text x="760" y="162" text-anchor="middle" font-family="Cairo, sans-serif" font-size="14" font-weight="800" fill="#1e3a8a">المجموعة الأولى: الإنارة وغرف النوم والصالة</text>
+            <rect x="665" y="176" width="190" height="42" rx="10" fill="#1d4ed8" />
+            <text x="760" y="202" text-anchor="middle" font-family="Cairo, sans-serif" font-size="13" font-weight="800" fill="#fff" id="svg-g1-breaker">RCBO 32A 30mA</text>
+
+            <rect x="630" y="232" width="260" height="44" rx="10" fill="#fff" stroke="#bfdbfe" />
+            <text x="875" y="259" text-anchor="end" font-family="Cairo, sans-serif" font-size="12" font-weight="700" fill="#0f172a">الإنارة: 10A | سلك 1.5 مم²</text>
+
+            <rect x="630" y="284" width="260" height="44" rx="10" fill="#fff" stroke="#bfdbfe" />
+            <text x="875" y="311" text-anchor="end" font-family="Cairo, sans-serif" font-size="12" font-weight="700" fill="#0f172a">برايز غرف النوم: 16A | سلك 2 مم²</text>
+
+            <rect x="630" y="336" width="260" height="44" rx="10" fill="#fff" stroke="#bfdbfe" />
+            <text x="875" y="363" text-anchor="end" font-family="Cairo, sans-serif" font-size="12" font-weight="700" fill="#0f172a">برايز الصالة: 16A | سلك 2 مم²</text>
+
+            <text x="760" y="400" text-anchor="middle" font-family="Cairo, sans-serif" font-size="11" font-weight="800" fill="#1e40af">سلك التغذية للمجموعة: 6 مم²</text>
+
+            <!-- GROUP 2 (CENTER): Kitchen & Service -->
+            <rect x="315" y="135" width="290" height="275" rx="18" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="2" />
+            <text x="460" y="162" text-anchor="middle" font-family="Cairo, sans-serif" font-size="14" font-weight="800" fill="#065f46">المجموعة الثانية: المطبخ والخدمة</text>
+            <rect x="365" y="176" width="190" height="42" rx="10" fill="#047857" />
+            <text x="460" y="202" text-anchor="middle" font-family="Cairo, sans-serif" font-size="13" font-weight="800" fill="#fff" id="svg-g2-breaker">RCBO 32A 30mA</text>
+
+            <rect x="330" y="232" width="260" height="44" rx="10" fill="#fff" stroke="#a7f3d0" />
+            <text x="575" y="259" text-anchor="end" font-family="Cairo, sans-serif" font-size="12" font-weight="700" fill="#0f172a">برايز سطح المطبخ: 20A | سلك 3 مم²</text>
+
+            <rect x="330" y="284" width="260" height="44" rx="10" fill="#fff" stroke="#a7f3d0" />
+            <text x="575" y="311" text-anchor="end" font-family="Cairo, sans-serif" font-size="12" font-weight="700" fill="#0f172a">غسالة ملابس/أطباق: 16A | سلك 3 مم²</text>
+
+            <rect x="330" y="336" width="260" height="44" rx="10" fill="#fff" stroke="#a7f3d0" />
+            <text x="575" y="363" text-anchor="end" font-family="Cairo, sans-serif" font-size="12" font-weight="700" fill="#0f172a">ثلاجة / إنارة: 10A-16A | سلك 3 مم²</text>
+
+            <text x="460" y="400" text-anchor="middle" font-family="Cairo, sans-serif" font-size="11" font-weight="800" fill="#065f46">سلك التغذية للمجموعة: 6 مم²</text>
+
+            <!-- GROUP 3 (LEFT): AC & Water Heater -->
+            <rect x="15" y="135" width="290" height="275" rx="18" fill="#fff7ed" stroke="#fdba74" stroke-width="2" />
+            <text x="160" y="162" text-anchor="middle" font-family="Cairo, sans-serif" font-size="14" font-weight="800" fill="#9a3412">المجموعة الثالثة: التكييفات والسخان</text>
+            <rect x="65" y="176" width="190" height="42" rx="10" fill="#c2410c" />
+            <text x="160" y="202" text-anchor="middle" font-family="Cairo, sans-serif" font-size="13" font-weight="800" fill="#fff" id="svg-g3-breaker">RCBO 32A 30mA</text>
+
+            <rect x="30" y="232" width="260" height="44" rx="10" fill="#fff" stroke="#fed7aa" />
+            <text x="275" y="254" text-anchor="end" font-family="Cairo, sans-serif" font-size="12" font-weight="700" fill="#0f172a">تكييف 1: 20A | سلك 4 مم²</text>
+            <text x="275" y="269" text-anchor="end" font-family="Cairo, sans-serif" font-size="10" font-weight="600" fill="#9a3412">+ مفتاح عزل خارجي</text>
+
+            <rect x="30" y="284" width="260" height="44" rx="10" fill="#fff" stroke="#fed7aa" />
+            <text x="275" y="306" text-anchor="end" font-family="Cairo, sans-serif" font-size="12" font-weight="700" fill="#0f172a">تكييف 2: 20A-25A | سلك 4 مم²</text>
+            <text x="275" y="321" text-anchor="end" font-family="Cairo, sans-serif" font-size="10" font-weight="600" fill="#9a3412">+ مفتاح عزل خارجي</text>
+
+            <rect x="30" y="336" width="260" height="44" rx="10" fill="#fff" stroke="#fed7aa" />
+            <text x="275" y="358" text-anchor="end" font-family="Cairo, sans-serif" font-size="12" font-weight="700" fill="#0f172a">السخان الكهربائي: 25A | سلك 4 مم²</text>
+            <text x="275" y="373" text-anchor="end" font-family="Cairo, sans-serif" font-size="10" font-weight="600" fill="#9a3412">(خط مستقل تماماً)</text>
+
+            <text x="160" y="400" text-anchor="middle" font-family="Cairo, sans-serif" font-size="11" font-weight="800" fill="#9a3412" id="svg-g3-feeder">سلك التغذية للمجموعة: 4 مم²</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Mandatory Electrical Disclaimer -->
+      <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 flex items-start gap-3">
+        <div class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center font-black shrink-0">!</div>
+        <div class="text-xs sm:text-sm text-amber-950 font-semibold leading-relaxed">
+          <strong class="block text-amber-900">تنبيه هندسي هام:</strong>
+          القواطع ومقاطع الأسلاك الواردة في المخطط هي قيم مرجعية استرشادية، وتحتاج إلى <strong>مراجعة مهندس كهرباء مرخص</strong> وفق طول المسار وطريقة التمديد والتحميل الفعلي والاشتراطات المحلية قبل التنفيذ.
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- SECTION 3: PLUMBING, WATERPROOFING & CHEMICALS -->
+    <!-- ======================================================== -->
+    <section id="sec-plumbing" class="hidden fade-in space-y-6">
+      <div>
+        <h2 class="text-2xl font-black text-slate-900">3. السباكة والعزل والمواد الكيميائية</h2>
+        <p class="text-sm text-slate-600">خطوات عزل القواعد والجدران، تنبيه صرف البدروم، ودليل استخدام المواد الكيميائية (بدون أسعار ثابتة).</p>
+      </div>
+
+      <!-- Basement Drainage Warning -->
+      <div class="bg-rose-50 border border-rose-300 rounded-2xl p-5 flex items-start gap-3">
+        <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-sm sm:text-base font-extrabold text-rose-900">تنبيه أساسي لصرف البدروم</h3>
+          <p class="text-xs sm:text-sm text-rose-800 mt-1 font-medium">
+            عند تأسيس سباكة وصرف البدروم، يجب تركيب <strong>صمام صرف اتجاه واحد (Check Valve / Backflow Preventer)</strong> على خط الصرف الرئيسي لمنع رجوع مياه الصرف للداخل في حال انسداد أو امتلاء الخط العمومي.
+          </p>
+        </div>
+      </div>
+
+      <!-- 5-Step Waterproofing Checklist -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <h3 class="text-lg font-extrabold text-slate-900 mb-4">طريقة عزل القواعد والجدران (في حالة البناء بالطوب المصمت)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <span class="w-7 h-7 rounded-full bg-slate-900 text-white text-xs font-black flex items-center justify-center mb-2">1</span>
+            <p class="text-xs font-bold text-slate-800 leading-relaxed">فرد <strong>شبك سلك</strong> على الجدران في فواصل الأعمدة ودقها بمسامير.</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <span class="w-7 h-7 rounded-full bg-slate-900 text-white text-xs font-black flex items-center justify-center mb-2">2</span>
+            <p class="text-xs font-bold text-slate-800 leading-relaxed">عمل <strong>طرطشة</strong> الجدران مع السلك والرش بالماء <strong>3 أيام</strong>.</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <span class="w-7 h-7 rounded-full bg-slate-900 text-white text-xs font-black flex items-center justify-center mb-2">3</span>
+            <p class="text-xs font-bold text-slate-800 leading-relaxed">عمل <strong>محارة سمك 2 سم</strong> والرش بالماء <strong>3 أيام</strong>.</p>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+            <span class="w-7 h-7 rounded-full bg-slate-900 text-white text-xs font-black flex items-center justify-center mb-2">4</span>
+            <p class="text-xs font-bold text-slate-800 leading-relaxed">عمل <strong>عازل أسمنتي سيكا 107</strong> على المحارة بالكامل.</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+            <span class="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-black flex items-center justify-center mb-2">5</span>
+            <p class="text-xs font-bold text-emerald-950 leading-relaxed">تركيب <strong>عازل ممبرين 4 مم مسلح طبقتين</strong> للحماية النهائية.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chemical Materials Guide Cards (No Prices) -->
+      <div>
+        <h3 class="text-lg font-extrabold text-slate-900 mb-3">دليل المواد الكيميائية الأساسية (استخدامات فنية فقط)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="inline-block px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold mb-2">حماية الحديد</div>
+            <h4 class="text-base font-black text-slate-900">كيما بوكسي 131</h4>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">مادة زنك لطلاء حديد التسليح وعزله تماماً من الصدأ قبل الصب أو الترميم.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="inline-block px-2.5 py-1 rounded-lg bg-sky-100 text-sky-800 text-xs font-extrabold mb-2">فواصل السيراميك</div>
+            <h4 class="text-base font-black text-slate-900">كيما بوكسي 166w</h4>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">مادة مخصصة لمنع تسرب السوائل والرطوبة من بين فواصل السيراميك.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="inline-block px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-extrabold mb-2">تقوية المحارة</div>
+            <h4 class="text-base font-black text-slate-900">أديبوند 65</h4>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">سائل لاصق يُخلط على الماء ثم يُخمَّر به الأسمنت لتقوية المحارة والمساعدة في العزل الخارجي.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="inline-block px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2">عزل الحمامات والمطابخ</div>
+            <h4 class="text-base font-black text-slate-900">سيكا 107</h4>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">عازل مائي أسمنتي (مركّبين: بودرة + سائل) لعزل أرضيات الحمامات والمطابخ والجدران.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== -->
+    <!-- SECTION 4: PLASTERING & FINISHING -->
+    <!-- ======================================================== -->
+    <section id="sec-plaster" class="hidden fade-in space-y-6">
+      <div>
+        <h2 class="text-2xl font-black text-slate-900">4. المحارة والتشطيب</h2>
+        <p class="text-sm text-slate-600">حاسبة سريعة لكميات الأسمنت والرمل للحوائط، وأهم أخطاء المحارة التي تسبب التنميل والتطبيل.</p>
+      </div>
+
+      <!-- Interactive Plastering Calculator -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <h3 class="text-lg font-extrabold text-slate-900 mb-4">حاسبة كميات المحارة التقديرية</h3>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5 space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">إجمالي مساحة الحوائط (م²)</label>
+                <input id="plaster-area" type="number" min="0" value="150" oninput="calculatePlaster()"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">خصم الفتحات (م²)</label>
+                <input id="plaster-openings" type="number" min="0" value="15" oninput="calculatePlaster()"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">متوسط سمك المحارة (سم)</label>
+              <select id="plaster-thk" onchange="calculatePlaster()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-bold">
+                <option value="2" selected>2 سم (القياسي)</option>
+                <option value="2.5">2.5 سم</option>
+                <option value="3">3 سم (معالجة ميول)</option>
+              </select>
+            </div>
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 grid grid-cols-2 gap-2.5 text-xs">
+              <div>
+                <label class="block text-slate-600 font-semibold mb-1">سعر شيكارة الأسمنت (<span class="curr-label">ج.م</span>)</label>
+                <input id="plaster-price-cement" type="number" min="0" placeholder="فارغ" oninput="calculatePlaster()"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+              </div>
+              <div>
+                <label class="block text-slate-600 font-semibold mb-1">سعر م³ الرمل (<span class="curr-label">ج.م</span>)</label>
+                <input id="plaster-price-sand" type="number" min="0" placeholder="فارغ" oninput="calculatePlaster()"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-bold" />
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-3 content-start">
+            <div class="bg-indigo-900 text-white rounded-2xl p-4">
+              <div class="text-[11px] text-indigo-200 font-bold">صافي المساحة</div>
+              <div class="text-2xl font-black mt-1" id="res-plaster-net">135 م²</div>
+            </div>
+            <div class="bg-slate-100 border border-slate-200 rounded-2xl p-4">
+              <div class="text-[11px] text-slate-600 font-bold">شكاير الأسمنت (تقديري)</div>
+              <div class="text-2xl font-black text-slate-900 mt-1" id="res-plaster-cement">16 شيكارة</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+              <div class="text-[11px] text-amber-800 font-bold">الرمل المطلوب</div>
+              <div class="text-2xl font-black text-amber-900 mt-1" id="res-plaster-sand">3.0 م³</div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 col-span-2 sm:col-span-3 flex items-center justify-between">
+              <span class="text-xs font-extrabold text-emerald-900">التكلفة التقديرية (حسب أسعارك المدخلة):</span>
+              <span class="text-xl font-black text-emerald-800" id="res-plaster-cost">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plastering Pitfalls Checklist -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <h3 class="text-lg font-extrabold text-slate-900 mb-3">قائمة التحقق وأخطاء المحارة الشائعة</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm font-semibold">
+          <div class="flex items-start gap-2.5 bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-emerald-950">
+            <span class="text-emerald-600 font-black">✓</span>
+            <span><strong>رش الحوائط جيداً بالماء قبل الطرطشة</strong> حتى لا يمتص الطوب ماء المونة فتضعف وتُطبّل.</span>
+          </div>
+          <div class="flex items-start gap-2.5 bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-emerald-950">
+            <span class="text-emerald-600 font-black">✓</span>
+            <span><strong>تثبيت شبك سلك (فايبر أو مجلفن)</strong> بين فواصل الخرسانة والمباني لمنع الشروخ (التنميل).</span>
+          </div>
+          <div class="flex items-start gap-2.5 bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-emerald-950">
+            <span class="text-emerald-600 font-black">✓</span>
+            <span><strong>استلام البؤج والأوتار بالقدة والميزان</strong> لضمان استقامة الحوائط وزوايا الغرف.</span>
+          </div>
+          <div class="flex items-start gap-2.5 bg-rose-50 border border-rose-200 rounded-xl p-3.5 text-rose-950">
+            <span class="text-rose-600 font-black">✕</span>
+            <span>تجنب زيادة سمك المونة دفعة واحدة بدون طرطشة خشنة أو استخدام <strong>أديبوند 65</strong> للتقوية.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 font-medium">
+      دليل البناء والتشطيب الذكي — مرجع هندسي تفاعلي بدون أسعار ثابتة (جاهز للنشر عبر GitHub Pages).
+    </div>
+  </footer>
+
+  <!-- Interactive Scripts -->
+  <script>
+    let concreteMode = "dims";
+
+    function switchSection(key) {
+      const sections = ["overview", "concrete", "electrical", "plumbing", "plaster"];
+      sections.forEach(s => {
+        const secEl = document.getElementById(`sec-${s}`);
+        const navEl = document.getElementById(`nav-${s}`);
+        if (s === key) {
+          secEl.classList.remove("hidden");
+          navEl.className = "tab-active px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5";
+        } else {
+          secEl.classList.add("hidden");
+          navEl.className = "tab-inactive px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5";
+        }
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateCurrencyLabels() {
+      const curr = document.getElementById("global-currency").value.trim() || "عملة";
+      document.querySelectorAll(".curr-label").forEach(el => el.textContent = curr);
+    }
+
+    function setConcreteMode(mode) {
+      concreteMode = mode;
+      const dimsBox = document.getElementById("conc-dims-box");
+      const volBox = document.getElementById("conc-vol-box");
+      const btnDims = document.getElementById("mode-dims");
+      const btnVol = document.getElementById("mode-vol");
+
+      if (mode === "dims") {
+        dimsBox.classList.remove("hidden");
+        volBox.classList.add("hidden");
+        btnDims.className = "px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition";
+        btnVol.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition";
+      } else {
+        dimsBox.classList.add("hidden");
+        volBox.classList.remove("hidden");
+        btnVol.className = "px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-sm transition";
+        btnDims.className = "px-3 py-1.5 rounded-lg text-slate-600 hover:text-slate-900 transition";
+      }
+      calculateConcrete();
+    }
+
+    function calculateConcrete() {
+      const type = document.getElementById("conc-type").value;
+      let vol = 0;
+
+      if (concreteMode === "dims") {
+        const len = parseFloat(document.getElementById("conc-len").value) || 0;
+        const wid = parseFloat(document.getElementById("conc-wid").value) || 0;
+        const thk = (parseFloat(document.getElementById("conc-thk").value) || 0) / 100;
+        vol = len * wid * thk;
+      } else {
+        vol = parseFloat(document.getElementById("conc-vol").value) || 0;
+      }
+
+      const gravel = vol * 0.8;
+      const sand = vol * 0.4;
+      const bagsPerM3 = type === "plain" ? 5 : 7;
+      const totalBags = Math.ceil(vol * bagsPerM3);
+      const cementTons = (vol * bagsPerM3) / 20;
+
+      const steelPerM3 = type === "plain" ? 0 : (type === "beam" ? 80 : 120);
+      const steelKg = vol * steelPerM3;
+      const steelTons = steelKg / 1000;
+
+      document.getElementById("res-conc-vol").textContent = `${vol.toFixed(1)} م³`;
+      document.getElementById("res-gravel").textContent = `${gravel.toFixed(1)} م³`;
+      document.getElementById("res-sand").textContent = `${sand.toFixed(1)} م³`;
+      document.getElementById("res-cement-tons").textContent = `${cementTons.toFixed(2)} طن`;
+      document.getElementById("res-cement-bags").textContent = `(${totalBags.toLocaleString("en-US")} شيكارة)`;
+      document.getElementById("res-steel").textContent = type === "plain" ? "بدون حديد" : `${steelTons.toFixed(2)} طن`;
+      document.getElementById("res-steel-kg").textContent = type === "plain" ? "" : `(${Math.round(steelKg).toLocaleString("en-US")} كجم)`;
+      document.getElementById("res-steel-note").textContent =
+        type === "plain" ? "خرسانة عادية / لبشة بدون تسليح" :
+        type === "beam" ? "على أساس 80 كجم / م³ للسقف الكمر" :
+        "على أساس 120 كجم / م³ للفلات سلاب";
+
+      // User-defined cost (only if user enters at least one price)
+      const pGravel = parseFloat(document.getElementById("price-gravel").value) || 0;
+      const pSand = parseFloat(document.getElementById("price-sand").value) || 0;
+      const pCement = parseFloat(document.getElementById("price-cement").value) || 0;
+      const pSteel = parseFloat(document.getElementById("price-steel").value) || 0;
+      const curr = document.getElementById("global-currency").value.trim() || "ج.م";
+
+      const totalCost = (gravel * pGravel) + (sand * pSand) + (cementTons * pCement) + (steelTons * pSteel);
+      document.getElementById("res-conc-cost").textContent =
+        totalCost > 0 ? `${Math.round(totalCost).toLocaleString("en-US")} ${curr}` : "—";
+    }
+
+    function setElectricalSystem(sys) {
+      const btnRcbo = document.getElementById("elec-btn-rcbo");
+      const btnRccb = document.getElementById("elec-btn-rccb");
+      const title = document.getElementById("elec-sys-title");
+      const mainBadge = document.getElementById("elec-main-badge");
+      const subBadge = document.getElementById("elec-sub-badge");
+
+      const svgMain = document.getElementById("svg-main-label");
+      const svgG1 = document.getElementById("svg-g1-breaker");
+      const svgG2 = document.getElementById("svg-g2-breaker");
+      const svgG3 = document.getElementById("svg-g3-breaker");
+      const svgG3Feeder = document.getElementById("svg-g3-feeder");
+
+      if (sys === "rcbo") {
+        btnRcbo.className = "px-4 py-2 rounded-lg bg-slate-900 text-white shadow-sm transition";
+        btnRccb.className = "px-4 py-2 rounded-lg text-slate-700 hover:text-slate-900 transition";
+        title.textContent = "نظام RCBO — حماية مستقلة لكل مجموعة";
+        mainBadge.textContent = "القاطع العمومي: 40A (C40) مزدوج";
+        subBadge.textContent = "قواطع المجموعات: RCBO 32A 30mA";
+        svgMain.textContent = "المفتاح العمومي: 40A (C40) مزدوج";
+        svgG1.textContent = "RCBO 32A 30mA";
+        svgG2.textContent = "RCBO 32A 30mA";
+        svgG3.textContent = "RCBO 32A 30mA";
+        svgG3Feeder.textContent = "سلك التغذية للمجموعة: 4 مم²";
+      } else {
+        btnRccb.className = "px-4 py-2 rounded-lg bg-slate-900 text-white shadow-sm transition";
+        btnRcbo.className = "px-4 py-2 rounded-lg text-slate-700 hover:text-slate-900 transition";
+        title.textContent = "نظام RCCB — قواطع تسريب أرضي رئيسية للمجموعات (~8.8 kW كحد أقصى متزامن)";
+        mainBadge.textContent = "القاطع العمومي: MCCB 40A (منحنى C)";
+        subBadge.textContent = "قواطع المجموعات: RCCB 40A 30mA";
+        svgMain.textContent = "المفتاح العمومي: MCCB 40A (منحنى C)";
+        svgG1.textContent = "RCCB 40A 30mA";
+        svgG2.textContent = "RCCB 40A 30mA";
+        svgG3.textContent = "RCCB 40A 30mA";
+        svgG3Feeder.textContent = "سلك التغذية للمجموعة: 6 مم²";
+      }
+    }
+
+    function calculatePlaster() {
+      const area = parseFloat(document.getElementById("plaster-area").value) || 0;
+      const openings = parseFloat(document.getElementById("plaster-openings").value) || 0;
+      const thk = parseFloat(document.getElementById("plaster-thk").value) || 2;
+      const net = Math.max(0, area - openings);
+
+      // Mortar volume (with ~10% wastage & spatter dash)
+      const mortarVol = net * (thk / 100) * 1.1;
+      const sand = mortarVol;
+      const bags = Math.ceil(mortarVol * 6); // ~6 bags per m3 mortar
+
+      document.getElementById("res-plaster-net").textContent = `${net.toFixed(0)} م²`;
+      document.getElementById("res-plaster-cement").textContent = `${bags} شيكارة`;
+      document.getElementById("res-plaster-sand").textContent = `${sand.toFixed(2)} م³`;
+
+      const pCement = parseFloat(document.getElementById("plaster-price-cement").value) || 0;
+      const pSand = parseFloat(document.getElementById("plaster-price-sand").value) || 0;
+      const curr = document.getElementById("global-currency").value.trim() || "ج.م";
+      const total = (bags * pCement) + (sand * pSand);
+      document.getElementById("res-plaster-cost").textContent =
+        total > 0 ? `${Math.round(total).toLocaleString("en-US")} ${curr}` : "—";
+    }
+
+    // Initial calculations
+    window.addEventListener("DOMContentLoaded", () => {
+      updateCurrencyLabels();
+      calculateConcrete();
+      calculatePlaster();
+    });
+  </script>
+</body>
+</html>
